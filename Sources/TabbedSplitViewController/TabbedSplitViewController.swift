@@ -655,9 +655,10 @@ public class TabbedSplitViewController: UIViewController {
     public override func showDetailViewController(_ vc: UIViewController, sender: Any? = nil) {
         showDetailViewController(vc, completion: nil)
     }
-    /// Opens the navigation side bar, as the edge pan does. Does nothing while the tabs are in the tab bar.
+    /// Opens the navigation side bar, as the edge pan does. Like the pan, does nothing while the tabs are in
+    /// the tab bar or while a detail covers the list in place (`detailAsModalShouldStayInPlace`).
     public func showNavigationSideBar() {
-        guard showsTabBarAsSideBar else {
+        guard showsTabBarAsSideBar, mainView.isSideBarGestureRecognizerEnabled else {
             return
         }
         mainView.showSideBar()

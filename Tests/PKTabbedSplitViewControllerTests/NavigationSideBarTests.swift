@@ -23,6 +23,7 @@ import PKTabbedSplitViewController
     private func makeFixture(
         size: CGSize,
         showsSideBar: @escaping (UITraitCollection) -> Bool,
+        detailInPlace: Bool = false,
         onChange: ((Bool) -> Void)? = nil
     ) -> Fixture {
         let item = PKTabBarItem<TabBarScreenConfiguration>(title: "Tab", image: UIImage(), action: UIViewController())
@@ -32,6 +33,11 @@ import PKTabbedSplitViewController
         // A width that follows the text size, so a text size change makes the controller lay out again.
         config.masterViewWidthWithSizeChange = { _, traits, _ in
             traits.preferredContentSizeCategory.isAccessibilityCategory ? 300 : 250
+        }
+        if detailInPlace {
+            // A detail opens as a modal over the list, in place, as in MyPriceList at narrow widths.
+            config.showDetailAsModalWithSizeChange = { _, _, _ in true }
+            config.detailAsModalShouldStayInPlace = true
         }
         controller.config = config
         let navigation = UIViewController()
@@ -117,5 +123,21 @@ import PKTabbedSplitViewController
         fixture.parent.view.layoutIfNeeded()
 
         #expect(sideBarMinX(fixture) == 0)
+    }
+
+    /// A detail open over the list in place locks the side bar, as it locks the edge pan, so the tabs
+    /// can't change under the detail.
+    @Test func staysClosedWhileADetailCoversTheList() {
+        let fixture = makeFixture(size: narrow, showsSideBar: { _ in true }, detailInPlace: true)
+        fixture.controller.showDetailViewController(UIViewController())
+
+        fixture.controller.showNavigationSideBar()
+        fixture.parent.view.layoutIfNeeded()
+        #expect(sideBarMinX(fixture) < 0)
+
+        fixture.controller.dismissDetailViewController(animated: false)
+        fixture.controller.showNavigationSideBar()
+        fixture.parent.view.layoutIfNeeded()
+        #expect(sideBarMinX(fixture) == 0, "Closing the detail unlocks the side bar again")
     }
 }
