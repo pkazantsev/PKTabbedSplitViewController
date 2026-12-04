@@ -157,6 +157,22 @@ public class TabbedSplitViewController: UIViewController {
     /// Currently open detail view controller
     public private(set) var detailViewController: UIViewController?
 
+    /// Whether the tabs are in the slide-in navigation side bar instead of the tab bar
+    /// (`Configuration.showTabBarAsSideBarWithSizeChange`). The side bar opens with a pan from the
+    /// screen's leading edge or with `showNavigationSideBar()`.
+    public private(set) var showsTabBarAsSideBar = false {
+        didSet {
+            if showsTabBarAsSideBar != oldValue {
+                navigationSideBarDidChange?(showsTabBarAsSideBar)
+            }
+        }
+    }
+
+    /// Called when the tabs move into the navigation side bar (`true`) or back to the tab bar (`false`),
+    /// inside the layout change's animation. Lets the app show its own control for opening the side bar
+    /// where the edge pan can't reach it, such as a window away from the screen's edge.
+    public var navigationSideBarDidChange: ((Bool) -> Void)?
+
     public var selectedTabBarItemIndex: Int = -1 {
         didSet {
             // Double check – the same check is done on tab bar level.
@@ -310,6 +326,7 @@ public class TabbedSplitViewController: UIViewController {
                 }
             }
             state.tabBarHidden = hideTabBar
+            showsTabBarAsSideBar = hideTabBar
         }
         tabBarVC.didMove(toParent: self)
 
@@ -474,6 +491,9 @@ public class TabbedSplitViewController: UIViewController {
                     self.sideBarViewController = sideBar
                 }
             }
+            if updateTabBar {
+                self.showsTabBarAsSideBar = hideTabBar
+            }
         }
         let completion = {
             if updateMaster, hideMaster, !hideDetail {
@@ -635,6 +655,15 @@ public class TabbedSplitViewController: UIViewController {
     public override func showDetailViewController(_ vc: UIViewController, sender: Any? = nil) {
         showDetailViewController(vc, completion: nil)
     }
+    /// Opens the navigation side bar, as the edge pan does. Like the pan, does nothing while the tabs are in
+    /// the tab bar or while a detail covers the list in place (`detailAsModalShouldStayInPlace`).
+    public func showNavigationSideBar() {
+        guard showsTabBarAsSideBar, mainView.isSideBarGestureRecognizerEnabled else {
+            return
+        }
+        mainView.showSideBar()
+    }
+
     public func showDetailViewController(_ vc: UIViewController, completion: (() -> Void)? = nil) {
         // Show Detail screen if needed
         if self.masterDetailVC.hideDetailView {

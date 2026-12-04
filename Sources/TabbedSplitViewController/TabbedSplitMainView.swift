@@ -273,5 +273,9 @@ class PKTabbedSplitView: UIView {
     func setSideBarGestureRecognizerEnabled(_ enabled: Bool) {
         sideBarGestRecHelper?.isEnabled = enabled
     }
+    /// Whether the side bar may open: false while a detail covers the content in place.
+    var isSideBarGestureRecognizerEnabled: Bool {
+        sideBarGestRecHelper?.isEnabled ?? false
+    }
     
 }
