@@ -92,18 +92,6 @@ extension UIView {
     }
 }
 
-extension UILayoutGuide {
-
-    func alignBounds(with view: UIView) {
-        NSLayoutConstraint.activate([
-            view.topAnchor.constraint(equalTo: self.topAnchor),
-            view.bottomAnchor.constraint(equalTo: self.bottomAnchor),
-            view.leadingAnchor.constraint(equalTo: self.leadingAnchor),
-            view.trailingAnchor.constraint(equalTo: self.trailingAnchor)
-        ])
-    }
-}
-
 extension Array where Element: NSLayoutConstraint {
 
     static func constraints(withVisualFormat format: String, options opts: NSLayoutConstraint.FormatOptions = [], metrics: [String : Any]? = nil, views: [String : Any]) -> [NSLayoutConstraint] {
@@ -199,4 +187,16 @@ enum Utils {
         return notchDeviceNames.contains(identifier)
     }
 
+}
+
+extension UIView {
+    /// The safe area, moved down below the window controls (close, minimise, zoom) where they sit over the view's
+    /// top corner, as in a resizable iPadOS 26 window. Where there are no window controls, and before iOS 26, it is
+    /// the safe area itself.
+    var safeAreaBelowWindowControls: UILayoutGuide {
+        if #available(iOS 26.0, *) {
+            return layoutGuide(for: .safeArea(cornerAdaptation: .vertical))
+        }
+        return safeAreaLayoutGuide
+    }
 }
