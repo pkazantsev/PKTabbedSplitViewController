@@ -62,7 +62,7 @@ class PKTabBar: UIViewController {
             actionsBar.view.translatesAutoresizingMaskIntoConstraints = false
             let safeArea = view.safeAreaLayoutGuide
             let constraints = [
-                safeArea.topAnchor.constraint(equalTo: tabBar.view.topAnchor),
+                view.safeAreaBelowWindowControls.topAnchor.constraint(equalTo: tabBar.view.topAnchor),
                 safeArea.leftAnchor.constraint(equalTo: tabBar.view.leftAnchor),
                 safeArea.rightAnchor.constraint(equalTo: tabBar.view.rightAnchor),
 

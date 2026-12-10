@@ -22,7 +22,14 @@ class SideBarWrapper<T>: UIViewController where T: UIViewController {
         childVC.view.translatesAutoresizingMaskIntoConstraints = false
         if #available(iOS 11.0, *) {
             view.addSubview(childVC.view)
-            view.safeAreaLayoutGuide.alignBounds(with: childVC.view)
+            // The list starts below the window controls; the wrapper's background still fills the corner.
+            let safeArea = view.safeAreaLayoutGuide
+            NSLayoutConstraint.activate([
+                childVC.view.topAnchor.constraint(equalTo: view.safeAreaBelowWindowControls.topAnchor),
+                childVC.view.bottomAnchor.constraint(equalTo: safeArea.bottomAnchor),
+                childVC.view.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor),
+                childVC.view.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor)
+            ])
         } else {
             addChildView(childVC.view)
         }
