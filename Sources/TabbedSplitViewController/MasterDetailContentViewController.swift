@@ -28,6 +28,8 @@ class MasterDetailContentViewController: UIViewController {
         didSet {
             // When detail view is hidden the master view takes all available space
             masterViewWidthConstraint.isActive = !hideDetailView
+            // and reaches the right edge, where a separator would have nothing to separate
+            masterVC.isVerticalSeparatorHidden = hideDetailView
         }
     }
 
@@ -311,6 +313,11 @@ private class PKMasterViewController: UIViewController {
     fileprivate var verticalSeparatorColor: UIColor = .gray {
         didSet {
             verticalSeparator.backgroundColor = verticalSeparatorColor
+        }
+    }
+    fileprivate var isVerticalSeparatorHidden: Bool = false {
+        didSet {
+            verticalSeparator.isHidden = isVerticalSeparatorHidden
         }
     }
     private let verticalSeparator = VerticalSeparatorView()
