@@ -200,3 +200,21 @@ extension UIView {
         return safeAreaLayoutGuide
     }
 }
+
+/// How far a view's content has to move down to stay below the window controls, from its container's corner-adapted
+/// safe area and the container's own safe area. A rounded corner alone reaches as far sideways as down and pads
+/// nothing. The window controls are wider than they are tall, so they reach further sideways: only then is the view
+/// padded.
+func topPaddingBelowWindowControls(
+    cornerAdaptedTop: CGFloat,
+    safeAreaTop: CGFloat,
+    cornerAdaptedLeading: CGFloat,
+    safeAreaLeading: CGFloat
+) -> CGFloat {
+    let downward = cornerAdaptedTop - safeAreaTop
+    let sideways = cornerAdaptedLeading - safeAreaLeading
+    guard sideways > downward else {
+        return 0
+    }
+    return max(0, downward)
+}
