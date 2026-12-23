@@ -201,9 +201,21 @@ extension UIView {
     }
 }
 
-/// How far a view's content has to move down to stay below the window controls, from the top of its container's
-/// corner-adapted safe area and the top of the container's own safe area. A view that doesn't reach the container's
-/// leading edge isn't under the controls, which sit in the leading corner.
-func topPaddingBelowWindowControls(cornerAdaptedTop: CGFloat, safeAreaTop: CGFloat, reachesLeadingEdge: Bool) -> CGFloat {
-    reachesLeadingEdge ? max(0, cornerAdaptedTop - safeAreaTop) : 0
+/// The navigation bar's standard leading margin. Corner insets that reach no further sideways than this come from a
+/// rounded corner alone and move none of the bar's items; window controls reach much further. A measured layout margin
+/// can't stand in for it: a view outside a window has margins of 0.
+let navigationBarLeadingMargin: CGFloat = 16
+
+/// How far a view's content has to move down to stay below the window controls, from its container's corner-adapted
+/// safe area and the container's own safe area.
+func topPaddingBelowWindowControls(
+    cornerAdaptedTop: CGFloat,
+    safeAreaTop: CGFloat,
+    cornerAdaptedLeading: CGFloat,
+    safeAreaLeading: CGFloat
+) -> CGFloat {
+    guard cornerAdaptedLeading - safeAreaLeading > navigationBarLeadingMargin else {
+        return 0
+    }
+    return max(0, cornerAdaptedTop - safeAreaTop)
 }

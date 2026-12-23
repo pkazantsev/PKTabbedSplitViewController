@@ -119,10 +119,12 @@ class MasterDetailContentViewController: UIViewController {
         masterVC.willMove(toParent: nil)
         masterVC.view.removeFromSuperview()
         masterVC.removeFromParent()
+        masterVC.isSideBar = true
 
         return masterVC
     }
     func putMasterBack() {
+        masterVC.isSideBar = false
         masterVC.willMove(toParent: self)
         stackView.insertSubview(masterVC.view, at: StackViewItem.master.hierarchyIndex)
         stackView.insertArrangedSubview(masterVC.view, at: StackViewItem.master.index)
@@ -309,6 +311,15 @@ private class PKMasterViewController: UIViewController {
             }
         }
     }
+    /// While the column is open as a side bar it sits beside the tab bar, which keeps itself below the window
+    /// controls, so the column needs no padding of its own.
+    fileprivate var isSideBar = false {
+        didSet {
+            if isSideBar {
+                additionalSafeAreaInsets.top = 0
+            }
+        }
+    }
     fileprivate var shouldAddVerticalSeparator: Bool = true
     fileprivate var verticalSeparatorColor: UIColor = .gray {
         didSet {
@@ -342,21 +353,20 @@ private class PKMasterViewController: UIViewController {
 
     /// Keeps the list's bar below the window controls where they sit over the column's top corner, as in a narrow
     /// resizable iPadOS 26 window, so the bar keeps its full width for the title. The padding is measured on the
-    /// container: measured on the column, it would count itself as room the controls need and never go away. The
-    /// container spans the vertical tab bar too, so only a column that reaches its leading edge is padded.
+    /// container: measured on the column, it would count itself as room the controls need and never go away.
     fileprivate override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        guard #available(iOS 26.0, *), let container = view.superview else {
+        guard #available(iOS 26.0, *), !isSideBar, let container = view.superview else {
             return
         }
-        let frame = view.frame
-        let reachesLeadingEdge = container.effectiveUserInterfaceLayoutDirection == .rightToLeft
-            ? frame.maxX >= container.bounds.maxX
-            : frame.minX <= container.bounds.minX
+        let corner = container.directionalEdgeInsets(for: .safeArea(cornerAdaptation: .horizontal))
         let padding = topPaddingBelowWindowControls(
             cornerAdaptedTop: container.directionalEdgeInsets(for: .safeArea(cornerAdaptation: .vertical)).top,
             safeAreaTop: container.safeAreaInsets.top,
-            reachesLeadingEdge: reachesLeadingEdge
+            cornerAdaptedLeading: corner.leading,
+            safeAreaLeading: container.effectiveUserInterfaceLayoutDirection == .rightToLeft
+                ? container.safeAreaInsets.right
+                : container.safeAreaInsets.left
         )
         if additionalSafeAreaInsets.top != padding {
             additionalSafeAreaInsets.top = padding
