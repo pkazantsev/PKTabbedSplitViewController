@@ -23,11 +23,12 @@ import UIKit
     }
 
     @Test(arguments: [
-        // Window controls reach 52 pt below the safe area and 86 pt into it sideways, past the bar's 16 pt margin:
-        // the column is padded by 52 pt.
+        // Window controls reach 52 pt below the safe area and 86 pt into it sideways: the column is padded by 52 pt.
         (top: CGFloat(90), safeTop: CGFloat(38), leading: CGFloat(86), safeLeading: CGFloat(0), padding: CGFloat(52)),
-        // A rounded corner alone reaches 6.5 pt both ways, inside the bar's margin: no padding.
+        // A rounded corner alone reaches as far sideways as down, 6.5 pt on iPad mini and 18 pt on iPhone 17 Pro:
+        // no padding.
         (top: CGFloat(6.5), safeTop: CGFloat(0), leading: CGFloat(6.5), safeLeading: CGFloat(0), padding: CGFloat(0)),
+        (top: CGFloat(18), safeTop: CGFloat(0), leading: CGFloat(18), safeLeading: CGFloat(0), padding: CGFloat(0)),
         // Nothing over the column's corner: no padding.
         (top: CGFloat(38), safeTop: CGFloat(38), leading: CGFloat(0), safeLeading: CGFloat(0), padding: CGFloat(0)),
         // A safe area already below the controls needs no padding, and never a negative one.
@@ -63,7 +64,7 @@ import UIKit
         column.view.setNeedsLayout()
         controller.view.layoutIfNeeded()
 
-        // The test host has no window controls, only a rounded corner, which never pads the column.
+        // The test host has no window controls, only a rounded corner, which reaches as far sideways as down.
         #expect(column.additionalSafeAreaInsets.top == 0)
     }
 
