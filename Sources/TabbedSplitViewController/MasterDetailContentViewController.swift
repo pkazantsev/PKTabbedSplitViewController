@@ -340,6 +340,29 @@ private class PKMasterViewController: UIViewController {
         view.backgroundColor = .white
     }
 
+    /// Keeps the list's bar below the window controls where they sit over the column's top corner, as in a narrow
+    /// resizable iPadOS 26 window, so the bar keeps its full width for the title. The padding is measured on the
+    /// container: measured on the column, it would count itself as room the controls need and never go away. The
+    /// container spans the vertical tab bar too, so only a column that reaches its leading edge is padded.
+    fileprivate override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        guard #available(iOS 26.0, *), let container = view.superview else {
+            return
+        }
+        let frame = view.frame
+        let reachesLeadingEdge = container.effectiveUserInterfaceLayoutDirection == .rightToLeft
+            ? frame.maxX >= container.bounds.maxX
+            : frame.minX <= container.bounds.minX
+        let padding = topPaddingBelowWindowControls(
+            cornerAdaptedTop: container.directionalEdgeInsets(for: .safeArea(cornerAdaptation: .vertical)).top,
+            safeAreaTop: container.safeAreaInsets.top,
+            reachesLeadingEdge: reachesLeadingEdge
+        )
+        if additionalSafeAreaInsets.top != padding {
+            additionalSafeAreaInsets.top = padding
+        }
+    }
+
 }
 
 // MARK: - Detail view controller

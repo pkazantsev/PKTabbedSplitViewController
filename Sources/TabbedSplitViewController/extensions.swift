@@ -200,3 +200,10 @@ extension UIView {
         return safeAreaLayoutGuide
     }
 }
+
+/// How far a view's content has to move down to stay below the window controls, from the top of its container's
+/// corner-adapted safe area and the top of the container's own safe area. A view that doesn't reach the container's
+/// leading edge isn't under the controls, which sit in the leading corner.
+func topPaddingBelowWindowControls(cornerAdaptedTop: CGFloat, safeAreaTop: CGFloat, reachesLeadingEdge: Bool) -> CGFloat {
+    reachesLeadingEdge ? max(0, cornerAdaptedTop - safeAreaTop) : 0
+}
