@@ -77,14 +77,20 @@ import UIKit
         let column = try #require(list.parent)
         column.additionalSafeAreaInsets.top = 52
 
-        // As a side bar the column sits beside the tab bar, which keeps itself below the window controls.
+        // As a side bar the column sits beside the tab bar, which keeps itself below the window controls: the
+        // padding it had in place is dropped as it leaves.
         let sideBar = try #require(controller.prepareMasterForSideBar())
+        #expect(column.additionalSafeAreaInsets.top == 0)
+
+        // Its container there spans the tab bar and reports the window controls, so the column must not measure
+        // itself while it is a side bar: a layout leaves its insets alone.
         let mainView = UIView(frame: controller.view.frame)
         mainView.addSubview(sideBar.view)
         sideBar.view.frame = CGRect(x: -320, y: 0, width: 320, height: 1024)
+        column.additionalSafeAreaInsets.top = 52
+        sideBar.view.setNeedsLayout()
         mainView.layoutIfNeeded()
-
-        #expect(column.additionalSafeAreaInsets.top == 0)
+        #expect(column.additionalSafeAreaInsets.top == 52)
     }
 
     @available(iOS 26.0, *)
